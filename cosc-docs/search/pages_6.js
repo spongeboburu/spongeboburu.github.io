@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['example_20uses_0',['Example uses',['../index.html#autotoc_md5',1,'']]]
+  ['features_20and_20limitations_0',['Features and limitations',['../index.html#autotoc_md1',1,'']]],
+  ['for_20c99_20or_20c_2011_1',['cosc, OSC library for C99 or C++11.',['../index.html',1,'']]]
 ];

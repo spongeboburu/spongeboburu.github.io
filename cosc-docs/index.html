@@ -106,7 +106,7 @@ Features and limitations</h1>
 <li>Address and typetag validation.</li>
 <li>Address and typetag pattern matching.</li>
 <li>Timetag conversions.</li>
-<li>Higher level writer/reader APIs with nesting.</li>
+<li>Higher level writer/reader APIs for nested bundles, messages and blobs.</li>
 <li>Handle 64-bit values on systems without 64-bit types.</li>
 <li>Handle floating point values on systems without floating point types.</li>
 <li>No dynamic allocations.</li>
@@ -127,13 +127,18 @@ Features and limitations</h1>
 <p>The limitation is then that arrays may appear only once and only at the end of the message.</p>
 <p>Example uses of arrays in a typetag:</p>
 <ul>
-<li>",[fff]" &ndash; Message is an array of vector3f.</li>
-<li>",ifsb[fff]" &ndash; Message ends with an array of vector3f.</li>
-<li>",ifsb[fff]i" &ndash; Invalid.</li>
+<li><span class="tt">,[fff]</span> &ndash; Message is an array of vector3f.</li>
+<li><span class="tt">,ifsb[fff]</span> &ndash; Message ends with an array of vector3f.</li>
+<li><span class="tt">,ifsb[fff]i</span> &ndash; Invalid.</li>
+<li><span class="tt">,[i][f]</span> &ndash; Invalid.</li>
 </ul>
 <p>This should be good enough. NOTE that for maximum compatibility with other OSC endpoints you should make sure they have support for arrays.</p>
 <p>Array support can be removed at compile time by defining COSC_NOARRAY which may provide a modest performance boost if arrays are not required.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Pattern matching</h1>
+<p>Address wildcards stay within one slash-separated component. For example, <span class="tt">/voice/[0-9]/*</span> matches <span class="tt">/voice/3/gain</span> but skips <span class="tt">/voice/3/filter/gain</span>. Use <span class="tt">[!0-9]</span> to match one non-digit, <span class="tt">?</span> for one byte and <span class="tt">{gain,pan}</span> for literal alternatives. Ranges are inclusive. Matching operates on bytes.</p>
+<p>Typetag patterns support the same sets, ranges and alternatives. A leading comma in the pattern is optional. For example, <span class="tt">B[!sS]</span> matches <span class="tt">,Ti</span> and <span class="tt">,Ff</span>. The extension <span class="tt">#</span> matches a digit in addresses or a numeric type in typetags.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Building</h1>
 <p>Using a compiler, for example gcc, if in the source directory:</p>
 <div class="fragment"><div class="line">gcc -std=c99 -c cosc.c</div>
@@ -146,7 +151,7 @@ Building</h1>
 <div class="line">cmake --build build</div>
 <div class="line">cmake --build build --target docs</div>
 </div><!-- fragment --><p>will build static library, shared library, examples unit tests and generate Doxygen documentation. You can also add <span class="tt">-D</span> defines as required to the first cmake command.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Requirements</h1>
 <ul>
 <li>C99 or C++11 compatible compiler.</li>
@@ -169,16 +174,17 @@ Requirements</h1>
 <li>Standard C headers (or C++ headers).</li>
 <li>cmake for building.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Defines at build/include</h1>
 <p>Defined at compile and first include time:</p>
 <ul>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a755eb393ddff63e17ca6ebb8c9808ac9" title="Disable use of standard libraries (except stdint.h).">COSC_NOSTDLIB</a></span> for no use of the standard library. This will also remove the dump functions.</li>
-<li><span class="tt"><a class="el" href="doxygen_8h.html#a5b0ec71e956c2fc59e1829bc4ff721c3" title="Disable inclusion of stdint.h (or cstdint if C++).">COSC_NOSTDINT</a></span> to not include <span class="tt">stdint.h</span> (or <span class="tt">cstdint</span> if C++).</li>
+<li><span class="tt"><a class="el" href="doxygen_8h.html#a5b0ec71e956c2fc59e1829bc4ff721c3" title="Disable inclusion of stdint.h.">COSC_NOSTDINT</a></span> to not include <span class="tt">stdint.h</span>.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a8a0650ce37760ea918dfaae15ec281ef" title="Disables 64-bit integer support and replaces the type with a two word struct (cosc_64bits).">COSC_NOINT64</a></span> to typedef <span class="tt"><a class="el" href="cosc_8h.html#aa1bf0962a90e87a6062cb9236f5432b3" title="Signed 64-bit integer.">cosc_int64</a></span> and <span class="tt"><a class="el" href="cosc_8h.html#a282949645489b91e3dad719ee1a3bbcd" title="Unsigned 64-bit integer.">cosc_uint64</a></span> as <a class="el" href="structcosc__64bits.html" title="Used when 64-bit types are not available.">cosc_64bits</a>.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#ab08d1225c8fb77f54d2d101e3550c6c1" title="Disables 32-bit float support and replaces the type with cosc_uint32.">COSC_NOFLOAT32</a></span> to typedef <span class="tt"><a class="el" href="cosc_8h.html#af441c39da6c58da4845cc4fc152d2c98" title="32-bit floating point.">cosc_float32</a></span> as <a class="el" href="cosc_8h.html#af038df0df37304e201834983c287c29b" title="Unsigned 32-bit integer.">cosc_uint32</a>.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a724d0040947f91e11ee72888192c9055" title="Disables 64-bit float support and replaces the type with cosc_64bits.">COSC_NOFLOAT64</a></span> to typedef <span class="tt"><a class="el" href="cosc_8h.html#a917c2efac5331f770cca5d54262cd0e4" title="64-bit floating point.">cosc_float64</a></span> as <a class="el" href="structcosc__64bits.html" title="Used when 64-bit types are not available.">cosc_64bits</a>.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a59d5f4ce1ed6557f2e2f5691060085f5" title="Disable pattern validation and matching functions.">COSC_NOPATTERN</a></span> to remove the pattern validation and matching functions.</li>
+<li><span class="tt"><a class="el" href="cosc_8h.html#a8c8e52262cef8d7ebe487731e4aa022f" title="Maximum pattern length in bytes (default 1024), excluding the null terminator but including any leadi...">COSC_PATTERN_MAX</a></span> to set the maximum pattern length in bytes (default 1024), including any leading comma and excluding the null terminator. Longer patterns fail validation and never match. The input may be longer.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a601d8d6866ee5c1a6df166ddaa6a19a4" title="Disable endian swapping.">COSC_NOSWAP</a></span> for no endian swapping.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#a998a5173e244381f72d99daab8291f0c" title="Disable support for arrays.">COSC_NOARRAY</a></span> to remove the support for arrays.</li>
 <li><span class="tt"><a class="el" href="doxygen_8h.html#ab033dcf2f496bfd72aaaf3cb238e3d78" title="Disable dumping functions.">COSC_NODUMP</a></span> to remove the dump functions.</li>
@@ -196,7 +202,7 @@ Defines at build/include</h1>
 <li><span class="tt"><a class="el" href="cosc_8h.html#acef342529c4985539b208ca1f4538278" title="Used to typedef cosc_int64.">COSC_TYPE_INT64</a></span> used to override typedef <a class="el" href="cosc_8h.html#aa1bf0962a90e87a6062cb9236f5432b3" title="Signed 64-bit integer.">cosc_int64</a>.</li>
 <li><span class="tt"><a class="el" href="cosc_8h.html#a5fe157faf703287afa43cfa52e089265" title="Used to typedef cosc_float64.">COSC_TYPE_FLOAT64</a></span> used to override typedef <a class="el" href="cosc_8h.html#a917c2efac5331f770cca5d54262cd0e4" title="64-bit floating point.">cosc_float64</a>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Example uses</h1>
 <p>At its lowest level you can just write the raw data:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="cosc_8h.html">cosc.h</a>&quot;</span></div>
@@ -229,14 +235,14 @@ Example uses</h1>
 <div class="line">ret = <a class="code hl_function" href="cosc_8h.html#aa0a3e4268c7526b403a95c4814a9bf16">cosc_read_float32</a>(buffer + offset, <span class="keyword">sizeof</span>(buffer) - offset, &amp;value_f);</div>
 <div class="line">offset += ret;</div>
 <div class="ttc" id="acosc_8h_html"><div class="ttname"><a href="cosc_8h.html">cosc.h</a></div><div class="ttdoc">OSC library for C99 or C++11.</div></div>
-<div class="ttc" id="acosc_8h_html_a041183dc7343166fd366a35f6dd3ee5f"><div class="ttname"><a href="cosc_8h.html#a041183dc7343166fd366a35f6dd3ee5f">cosc_int32</a></div><div class="ttdeci">COSC_TYPE_INT32 cosc_int32</div><div class="ttdoc">Signed 32-bit integer.</div><div class="ttdef"><b>Definition</b> cosc.h:254</div></div>
-<div class="ttc" id="acosc_8h_html_a6b7e0ae7ba9ecc380625b81ee53d17c9"><div class="ttname"><a href="cosc_8h.html#a6b7e0ae7ba9ecc380625b81ee53d17c9">cosc_read_int32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_int32(const void *buffer, cosc_int32 size, cosc_int32 *value)</div><div class="ttdoc">Read a 32-bit big endian signed integer.</div><div class="ttdef"><b>Definition</b> cosc.c:1190</div></div>
-<div class="ttc" id="acosc_8h_html_a8808710e5a46095afd95ac4af48ca851"><div class="ttname"><a href="cosc_8h.html#a8808710e5a46095afd95ac4af48ca851">cosc_write_int32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_int32(void *buffer, cosc_int32 size, cosc_int32 value)</div><div class="ttdoc">Write a 32-bit big endian signed integer.</div><div class="ttdef"><b>Definition</b> cosc.c:1176</div></div>
-<div class="ttc" id="acosc_8h_html_aa0a3e4268c7526b403a95c4814a9bf16"><div class="ttname"><a href="cosc_8h.html#aa0a3e4268c7526b403a95c4814a9bf16">cosc_read_float32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_float32(const void *buffer, cosc_int32 size, cosc_float32 *value)</div><div class="ttdoc">Read a 32-bit big endian floating point.</div><div class="ttdef"><b>Definition</b> cosc.c:1216</div></div>
-<div class="ttc" id="acosc_8h_html_ac63868e851bc69b2b2ee1243e3c7e9f7"><div class="ttname"><a href="cosc_8h.html#ac63868e851bc69b2b2ee1243e3c7e9f7">cosc_write_string</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_string(void *buffer, cosc_int32 size, const char *value, cosc_int32 value_n, cosc_int32 *length)</div><div class="ttdoc">Write a string.</div><div class="ttdef"><b>Definition</b> cosc.c:1337</div></div>
-<div class="ttc" id="acosc_8h_html_ad3a0bebcb614587ac2daa3d65e053c4a"><div class="ttname"><a href="cosc_8h.html#ad3a0bebcb614587ac2daa3d65e053c4a">cosc_read_string</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_string(const void *buffer, cosc_int32 size, char *value, cosc_int32 value_n, cosc_int32 *length)</div><div class="ttdoc">Read a string.</div><div class="ttdef"><b>Definition</b> cosc.c:1379</div></div>
-<div class="ttc" id="acosc_8h_html_af441c39da6c58da4845cc4fc152d2c98"><div class="ttname"><a href="cosc_8h.html#af441c39da6c58da4845cc4fc152d2c98">cosc_float32</a></div><div class="ttdeci">COSC_TYPE_FLOAT32 cosc_float32</div><div class="ttdoc">32-bit floating point.</div><div class="ttdef"><b>Definition</b> cosc.h:351</div></div>
-<div class="ttc" id="acosc_8h_html_af72b939dc3f085bf7c9e212d780b393f"><div class="ttname"><a href="cosc_8h.html#af72b939dc3f085bf7c9e212d780b393f">cosc_write_float32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_float32(void *buffer, cosc_int32 size, cosc_float32 value)</div><div class="ttdoc">Write a 32-bit big endian floating point.</div><div class="ttdef"><b>Definition</b> cosc.c:1202</div></div>
+<div class="ttc" id="acosc_8h_html_a041183dc7343166fd366a35f6dd3ee5f"><div class="ttname"><a href="cosc_8h.html#a041183dc7343166fd366a35f6dd3ee5f">cosc_int32</a></div><div class="ttdeci">COSC_TYPE_INT32 cosc_int32</div><div class="ttdoc">Signed 32-bit integer.</div><div class="ttdef"><b>Definition</b> cosc.h:273</div></div>
+<div class="ttc" id="acosc_8h_html_a6b7e0ae7ba9ecc380625b81ee53d17c9"><div class="ttname"><a href="cosc_8h.html#a6b7e0ae7ba9ecc380625b81ee53d17c9">cosc_read_int32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_int32(const void *buffer, cosc_int32 size, cosc_int32 *value)</div><div class="ttdoc">Read a 32-bit big endian signed integer.</div><div class="ttdef"><b>Definition</b> cosc.c:1233</div></div>
+<div class="ttc" id="acosc_8h_html_a8808710e5a46095afd95ac4af48ca851"><div class="ttname"><a href="cosc_8h.html#a8808710e5a46095afd95ac4af48ca851">cosc_write_int32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_int32(void *buffer, cosc_int32 size, cosc_int32 value)</div><div class="ttdoc">Write a 32-bit big endian signed integer.</div><div class="ttdef"><b>Definition</b> cosc.c:1219</div></div>
+<div class="ttc" id="acosc_8h_html_aa0a3e4268c7526b403a95c4814a9bf16"><div class="ttname"><a href="cosc_8h.html#aa0a3e4268c7526b403a95c4814a9bf16">cosc_read_float32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_float32(const void *buffer, cosc_int32 size, cosc_float32 *value)</div><div class="ttdoc">Read a 32-bit big endian floating point.</div><div class="ttdef"><b>Definition</b> cosc.c:1259</div></div>
+<div class="ttc" id="acosc_8h_html_ac63868e851bc69b2b2ee1243e3c7e9f7"><div class="ttname"><a href="cosc_8h.html#ac63868e851bc69b2b2ee1243e3c7e9f7">cosc_write_string</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_string(void *buffer, cosc_int32 size, const char *value, cosc_int32 value_n, cosc_int32 *length)</div><div class="ttdoc">Write a string.</div><div class="ttdef"><b>Definition</b> cosc.c:1380</div></div>
+<div class="ttc" id="acosc_8h_html_ad3a0bebcb614587ac2daa3d65e053c4a"><div class="ttname"><a href="cosc_8h.html#ad3a0bebcb614587ac2daa3d65e053c4a">cosc_read_string</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_string(const void *buffer, cosc_int32 size, char *value, cosc_int32 value_n, cosc_int32 *length)</div><div class="ttdoc">Read a string.</div><div class="ttdef"><b>Definition</b> cosc.c:1418</div></div>
+<div class="ttc" id="acosc_8h_html_af441c39da6c58da4845cc4fc152d2c98"><div class="ttname"><a href="cosc_8h.html#af441c39da6c58da4845cc4fc152d2c98">cosc_float32</a></div><div class="ttdeci">COSC_TYPE_FLOAT32 cosc_float32</div><div class="ttdoc">32-bit floating point.</div><div class="ttdef"><b>Definition</b> cosc.h:368</div></div>
+<div class="ttc" id="acosc_8h_html_af72b939dc3f085bf7c9e212d780b393f"><div class="ttname"><a href="cosc_8h.html#af72b939dc3f085bf7c9e212d780b393f">cosc_write_float32</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_float32(void *buffer, cosc_int32 size, cosc_float32 value)</div><div class="ttdoc">Write a 32-bit big endian floating point.</div><div class="ttdef"><b>Definition</b> cosc.c:1245</div></div>
 </div><!-- fragment --><p>Write and read full message using a struct:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="cosc_8h.html">cosc.h</a>&quot;</span></div>
 <div class="line"> </div>
@@ -265,13 +271,13 @@ Example uses</h1>
 <div class="line">    buffer, <span class="keyword">sizeof</span>(buffer), &amp;message,</div>
 <div class="line">    &amp;packet_size, &amp;value_count, 0</div>
 <div class="line">);</div>
-<div class="ttc" id="acosc_8h_html_a0a69acb13bda32fd7c1efd94f229b6c5"><div class="ttname"><a href="cosc_8h.html#a0a69acb13bda32fd7c1efd94f229b6c5">cosc_write_message</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_message(void *buffer, cosc_int32 size, const struct cosc_message *message, cosc_int32 psize, cosc_int32 *value_count)</div><div class="ttdoc">Write an OSC message.</div><div class="ttdef"><b>Definition</b> cosc.c:1962</div></div>
-<div class="ttc" id="acosc_8h_html_affef551dc061d3c385cab15872431127"><div class="ttname"><a href="cosc_8h.html#affef551dc061d3c385cab15872431127">cosc_read_message</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_message(const void *buffer, cosc_int32 size, struct cosc_message *message, cosc_int32 *psize, cosc_int32 *value_count, cosc_int32 exit_early)</div><div class="ttdoc">Read an OSC message.</div><div class="ttdef"><b>Definition</b> cosc.c:2018</div></div>
-<div class="ttc" id="astructcosc__message_html"><div class="ttname"><a href="structcosc__message.html">cosc_message</a></div><div class="ttdoc">A message.</div><div class="ttdef"><b>Definition</b> cosc.h:537</div></div>
-<div class="ttc" id="astructcosc__message_html_a461adf6e14f391d6cdc09f999c0f71c7"><div class="ttname"><a href="structcosc__message.html#a461adf6e14f391d6cdc09f999c0f71c7">cosc_message::values</a></div><div class="ttdeci">union cosc_message::@050073337162334015163030171201070055033256045255 values</div><div class="ttdoc">Const safety.</div></div>
-<div class="ttc" id="astructcosc__message_html_a9a1ee8608f797486851dee77c3ef145f"><div class="ttname"><a href="structcosc__message.html#a9a1ee8608f797486851dee77c3ef145f">cosc_message::address</a></div><div class="ttdeci">const char * address</div><div class="ttdoc">The address.</div><div class="ttdef"><b>Definition</b> cosc.h:542</div></div>
-<div class="ttc" id="aunioncosc__value_html"><div class="ttname"><a href="unioncosc__value.html">cosc_value</a></div><div class="ttdoc">A value.</div><div class="ttdef"><b>Definition</b> cosc.h:448</div></div>
-</div><!-- fragment --><p>We could put a bundle ahead of it. This is the simple way of writing and reading OSC data, but there's a convenience API if you want to do more advanced nesting of messages in bundles etc.</p>
+<div class="ttc" id="acosc_8h_html_a0a69acb13bda32fd7c1efd94f229b6c5"><div class="ttname"><a href="cosc_8h.html#a0a69acb13bda32fd7c1efd94f229b6c5">cosc_write_message</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_write_message(void *buffer, cosc_int32 size, const struct cosc_message *message, cosc_int32 psize, cosc_int32 *value_count)</div><div class="ttdoc">Write an OSC message.</div><div class="ttdef"><b>Definition</b> cosc.c:2051</div></div>
+<div class="ttc" id="acosc_8h_html_affef551dc061d3c385cab15872431127"><div class="ttname"><a href="cosc_8h.html#affef551dc061d3c385cab15872431127">cosc_read_message</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_read_message(const void *buffer, cosc_int32 size, struct cosc_message *message, cosc_int32 *psize, cosc_int32 *value_count, cosc_int32 exit_early)</div><div class="ttdoc">Read an OSC message.</div><div class="ttdef"><b>Definition</b> cosc.c:2104</div></div>
+<div class="ttc" id="astructcosc__message_html"><div class="ttname"><a href="structcosc__message.html">cosc_message</a></div><div class="ttdoc">A message.</div><div class="ttdef"><b>Definition</b> cosc.h:555</div></div>
+<div class="ttc" id="astructcosc__message_html_a461adf6e14f391d6cdc09f999c0f71c7"><div class="ttname"><a href="structcosc__message.html#a461adf6e14f391d6cdc09f999c0f71c7">cosc_message::values</a></div><div class="ttdeci">union cosc_message::@050073337162334015163030171201070055033256045255 values</div><div class="ttdoc">Set values.read before decoding into mutable storage.</div></div>
+<div class="ttc" id="astructcosc__message_html_a9a1ee8608f797486851dee77c3ef145f"><div class="ttname"><a href="structcosc__message.html#a9a1ee8608f797486851dee77c3ef145f">cosc_message::address</a></div><div class="ttdeci">const char * address</div><div class="ttdoc">The address.</div><div class="ttdef"><b>Definition</b> cosc.h:560</div></div>
+<div class="ttc" id="aunioncosc__value_html"><div class="ttname"><a href="unioncosc__value.html">cosc_value</a></div><div class="ttdoc">A value.</div><div class="ttdef"><b>Definition</b> cosc.h:466</div></div>
+</div><!-- fragment --><p>The serial API can nest OSC elements.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="cosc_8h.html">cosc.h</a>&quot;</span></div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">char</span> buffer[1024];</div>
@@ -290,25 +296,13 @@ Example uses</h1>
 <div class="line">    <a class="code hl_variable" href="structcosc__serial.html#af4e5b153690c1b4fbfecd5c28ec08bcd">levels</a>, 4, <span class="comment">// Levels.</span></div>
 <div class="line">    0 <span class="comment">// No flags.</span></div>
 <div class="line">);</div>
-<div class="ttc" id="acosc_8h_html_a1e12a763bb29311b983c7596e5891ee3"><div class="ttname"><a href="cosc_8h.html#a1e12a763bb29311b983c7596e5891ee3">cosc_writer_setup</a></div><div class="ttdeci">COSC_API void cosc_writer_setup(struct cosc_serial *serial, void *buffer, cosc_int32 buffer_size, struct cosc_level *levels, cosc_int32 level_max, cosc_uint32 flags)</div><div class="ttdoc">Setup a serial for writing.</div><div class="ttdef"><b>Definition</b> cosc.c:2485</div></div>
-<div class="ttc" id="acosc_8h_html_a9e5f6cd710b73ebc3ea4f052217b1bf4"><div class="ttname"><a href="cosc_8h.html#a9e5f6cd710b73ebc3ea4f052217b1bf4">cosc_serial_get_size</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_serial_get_size(const struct cosc_serial *serial)</div><div class="ttdoc">Get the number of written or read bytes.</div><div class="ttdef"><b>Definition</b> cosc.c:2448</div></div>
-<div class="ttc" id="acosc_8h_html_ac9755f3c33086f431bac1d666a95ea19"><div class="ttname"><a href="cosc_8h.html#ac9755f3c33086f431bac1d666a95ea19">cosc_reader_setup</a></div><div class="ttdeci">COSC_API void cosc_reader_setup(struct cosc_serial *serial, const void *buffer, cosc_int32 buffer_size, struct cosc_level *levels, cosc_int32 level_max, cosc_uint32 flags)</div><div class="ttdoc">Setup a serial for reading.</div><div class="ttdef"><b>Definition</b> cosc.c:2937</div></div>
-<div class="ttc" id="astructcosc__level_html"><div class="ttname"><a href="structcosc__level.html">cosc_level</a></div><div class="ttdoc">Used to manage the levels of a serial.</div><div class="ttdef"><b>Definition</b> cosc.h:604</div></div>
-<div class="ttc" id="astructcosc__serial_html"><div class="ttname"><a href="structcosc__serial.html">cosc_serial</a></div><div class="ttdoc">A serial.</div><div class="ttdef"><b>Definition</b> cosc.h:654</div></div>
-<div class="ttc" id="astructcosc__serial_html_af4e5b153690c1b4fbfecd5c28ec08bcd"><div class="ttname"><a href="structcosc__serial.html#af4e5b153690c1b4fbfecd5c28ec08bcd">cosc_serial::levels</a></div><div class="ttdeci">struct cosc_level * levels</div><div class="ttdoc">A pointer to an array of levels.</div><div class="ttdef"><b>Definition</b> cosc.h:674</div></div>
-</div><!-- fragment --><p>and then using the writer/reader API to basically push or pop data from the buffer.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
-64-bit types on non-64 systems.</h2>
-<p>Handling 64-bit types on systems without them involves a struct with most significant and least significant bits.</p>
-<div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="structcosc__64bits.html">cosc_64bits</a></div>
-<div class="line">{</div>
-<div class="line">    <a class="code hl_typedef" href="cosc_8h.html#af038df0df37304e201834983c287c29b">cosc_uint32</a> <a class="code hl_variable" href="structcosc__64bits.html#a2b8f0f6352cb209ae642266e76ac08d3">w</a>[2];</div>
-<div class="line">};</div>
-<div class="ttc" id="acosc_8h_html_af038df0df37304e201834983c287c29b"><div class="ttname"><a href="cosc_8h.html#af038df0df37304e201834983c287c29b">cosc_uint32</a></div><div class="ttdeci">COSC_TYPE_UINT32 cosc_uint32</div><div class="ttdoc">Unsigned 32-bit integer.</div><div class="ttdef"><b>Definition</b> cosc.h:249</div></div>
-<div class="ttc" id="astructcosc__64bits_html"><div class="ttname"><a href="structcosc__64bits.html">cosc_64bits</a></div><div class="ttdoc">Used when 64-bit types are not available.</div><div class="ttdef"><b>Definition</b> cosc.h:328</div></div>
-<div class="ttc" id="astructcosc__64bits_html_a2b8f0f6352cb209ae642266e76ac08d3"><div class="ttname"><a href="structcosc__64bits.html#a2b8f0f6352cb209ae642266e76ac08d3">cosc_64bits::w</a></div><div class="ttdeci">cosc_uint32 w[2]</div><div class="ttdoc">Most significant bits first then the least significant, i.e big endian layout for the words.</div><div class="ttdef"><b>Definition</b> cosc.h:334</div></div>
-</div><!-- fragment --><p>There's a few conversion helper functions, but you are free to manipulate the bits for <span class="tt"><a class="el" href="cosc_8h.html#a282949645489b91e3dad719ee1a3bbcd" title="Unsigned 64-bit integer.">cosc_uint64</a></span>, <span class="tt"><a class="el" href="cosc_8h.html#aa1bf0962a90e87a6062cb9236f5432b3" title="Signed 64-bit integer.">cosc_int64</a></span> and <span class="tt"><a class="el" href="cosc_8h.html#a917c2efac5331f770cca5d54262cd0e4" title="64-bit floating point.">cosc_float64</a></span> this way.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<div class="ttc" id="acosc_8h_html_a1e12a763bb29311b983c7596e5891ee3"><div class="ttname"><a href="cosc_8h.html#a1e12a763bb29311b983c7596e5891ee3">cosc_writer_setup</a></div><div class="ttdeci">COSC_API void cosc_writer_setup(struct cosc_serial *serial, void *buffer, cosc_int32 buffer_size, struct cosc_level *levels, cosc_int32 level_max, cosc_uint32 flags)</div><div class="ttdoc">Setup a serial for writing.</div><div class="ttdef"><b>Definition</b> cosc.c:2634</div></div>
+<div class="ttc" id="acosc_8h_html_a9e5f6cd710b73ebc3ea4f052217b1bf4"><div class="ttname"><a href="cosc_8h.html#a9e5f6cd710b73ebc3ea4f052217b1bf4">cosc_serial_get_size</a></div><div class="ttdeci">COSC_API cosc_int32 cosc_serial_get_size(const struct cosc_serial *serial)</div><div class="ttdoc">Get the number of written or read bytes.</div><div class="ttdef"><b>Definition</b> cosc.c:2581</div></div>
+<div class="ttc" id="acosc_8h_html_ac9755f3c33086f431bac1d666a95ea19"><div class="ttname"><a href="cosc_8h.html#ac9755f3c33086f431bac1d666a95ea19">cosc_reader_setup</a></div><div class="ttdeci">COSC_API void cosc_reader_setup(struct cosc_serial *serial, const void *buffer, cosc_int32 buffer_size, struct cosc_level *levels, cosc_int32 level_max, cosc_uint32 flags)</div><div class="ttdoc">Setup a serial for reading.</div><div class="ttdef"><b>Definition</b> cosc.c:3092</div></div>
+<div class="ttc" id="astructcosc__level_html"><div class="ttname"><a href="structcosc__level.html">cosc_level</a></div><div class="ttdoc">Used to manage the levels of a serial.</div><div class="ttdef"><b>Definition</b> cosc.h:626</div></div>
+<div class="ttc" id="astructcosc__serial_html"><div class="ttname"><a href="structcosc__serial.html">cosc_serial</a></div><div class="ttdoc">A serial.</div><div class="ttdef"><b>Definition</b> cosc.h:676</div></div>
+<div class="ttc" id="astructcosc__serial_html_af4e5b153690c1b4fbfecd5c28ec08bcd"><div class="ttname"><a href="structcosc__serial.html#af4e5b153690c1b4fbfecd5c28ec08bcd">cosc_serial::levels</a></div><div class="ttdeci">struct cosc_level * levels</div><div class="ttdoc">A pointer to an array of levels.</div><div class="ttdef"><b>Definition</b> cosc.h:696</div></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 License</h1>
 <div class="fragment"><div class="line">cosc</div>
 <div class="line">Copyright 2025 Peter Gebauer</div>

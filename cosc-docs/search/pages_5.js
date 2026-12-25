@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['defines_20at_20build_20include_0',['Defines at build/include',['../index.html#autotoc_md4',1,'']]]
+  ['example_20uses_0',['Example uses',['../index.html#autotoc_md6',1,'']]]
 ];

@@ -108,9 +108,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:aae479e73035b71b570bb4e5048304981"><td class="mdescLeft">&#160;</td><td class="mdescRight">32-bit floating point. <br /></td></tr>
 <tr class="memitem:"><td class="memItemLeft anon"><a id="a4f36f6cc37585f070db64a8d50d8f03c" name="a4f36f6cc37585f070db64a8d50d8f03c"></a>
 struct {&#160;</td><td class="memItemRight"></td></tr>
-<tr class="memitem:aa581a9decc413c9cb1804d3bc6920682" id="r_aa581a9decc413c9cb1804d3bc6920682"><td class="memItemLeft anon">
-&#160;&#160;&#160;const char *&#160;&#160;&#160;<b>s</b>&#160;</td><td class="memItemRight"></td></tr>
-<tr class="memdesc:aa581a9decc413c9cb1804d3bc6920682"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the string, when writing NULL indicates an empty string, when reading the string is never NULL even if the string has zero length. <br /></td></tr>
+<tr class="memitem:aa581a9decc413c9cb1804d3bc6920682" id="r_aa581a9decc413c9cb1804d3bc6920682"><td class="memItemLeft anon">&#160;&#160;&#160;const char *&#160;&#160;&#160;<a class="el" href="#ad261b72ae4c9564cb846cc6ce4aafb6a">s</a>&#160;</td><td class="memItemRight"></td></tr>
+<tr class="memdesc:aa581a9decc413c9cb1804d3bc6920682"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the string.  <a href="#ad261b72ae4c9564cb846cc6ce4aafb6a">More...</a><br /></td></tr>
 <tr class="memitem:a79e63e078b91d24adaf6d499d0051a43" id="r_a79e63e078b91d24adaf6d499d0051a43"><td class="memItemLeft anon">
 &#160;&#160;&#160;<a class="el" href="cosc_8h.html#a041183dc7343166fd366a35f6dd3ee5f">cosc_int32</a>&#160;&#160;&#160;<b>length</b>&#160;</td><td class="memItemRight"></td></tr>
 <tr class="memdesc:a79e63e078b91d24adaf6d499d0051a43"><td class="mdescLeft">&#160;</td><td class="mdescRight">When writing read at most this many bytes from <code class="param">s</code>, when reading this is the length excluding the zero terminator. <br /></td></tr>
@@ -118,9 +117,8 @@ struct {&#160;</td><td class="memItemRight"></td></tr>
 <tr class="memdesc:a4f36f6cc37585f070db64a8d50d8f03c"><td class="mdescLeft">&#160;</td><td class="mdescRight">String and symbol. <br /></td></tr>
 <tr class="memitem:"><td class="memItemLeft anon"><a id="a6a1dde3192a75737077048151a83aaf3" name="a6a1dde3192a75737077048151a83aaf3"></a>
 struct {&#160;</td><td class="memItemRight"></td></tr>
-<tr class="memitem:ac0e578c39059f736430b47c458e86d42" id="r_ac0e578c39059f736430b47c458e86d42"><td class="memItemLeft anon">
-&#160;&#160;&#160;const void *&#160;&#160;&#160;<b>b</b>&#160;</td><td class="memItemRight"></td></tr>
-<tr class="memdesc:ac0e578c39059f736430b47c458e86d42"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the data, when writing NULL will fill write zeroes, when reading NULL indicates a zero size blob. <br /></td></tr>
+<tr class="memitem:ac0e578c39059f736430b47c458e86d42" id="r_ac0e578c39059f736430b47c458e86d42"><td class="memItemLeft anon">&#160;&#160;&#160;const void *&#160;&#160;&#160;<a class="el" href="#a791e8044ba1446c0e76d91141f07d1c6">b</a>&#160;</td><td class="memItemRight"></td></tr>
+<tr class="memdesc:ac0e578c39059f736430b47c458e86d42"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the data.  <a href="#a791e8044ba1446c0e76d91141f07d1c6">More...</a><br /></td></tr>
 <tr class="memitem:abf9c51d91ce101c75132b803d635877c" id="r_abf9c51d91ce101c75132b803d635877c"><td class="memItemLeft anon">
 &#160;&#160;&#160;<a class="el" href="cosc_8h.html#a041183dc7343166fd366a35f6dd3ee5f">cosc_int32</a>&#160;&#160;&#160;<b>size</b>&#160;</td><td class="memItemRight"></td></tr>
 <tr class="memdesc:abf9c51d91ce101c75132b803d635877c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the blob data in bytes. <br /></td></tr>
@@ -149,6 +147,23 @@ struct {&#160;</td><td class="memItemRight"></td></tr>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="bundle_8c-example.html#_a0">bundle.c</a>, <a class="el" href="message_8c-example.html#_a0">message.c</a>, and <a class="el" href="serial_8c-example.html#_a24">serial.c</a>.</dd>
 </dl>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a791e8044ba1446c0e76d91141f07d1c6" name="a791e8044ba1446c0e76d91141f07d1c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a791e8044ba1446c0e76d91141f07d1c6">&#9670;&#160;</a></span>b</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const void* cosc_value::b</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A pointer to the data. </p>
+<p>When writing, NULL writes <code class="param">size</code> zero bytes. When reading, NULL indicates a zero size blob. </p>
+
+</div>
+</div>
 <a id="a0c33b64bd1f642714e6d1887c5ef5724" name="a0c33b64bd1f642714e6d1887c5ef5724"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0c33b64bd1f642714e6d1887c5ef5724">&#9670;&#160;</a></span>m</h2>
 
@@ -163,6 +178,23 @@ struct {&#160;</td><td class="memItemRight"></td></tr>
 
 <p>MIDI message. </p>
 <dl class="section note"><dt>Note</dt><dd>The last byte isn't really used in MIDI. </dd></dl>
+
+</div>
+</div>
+<a id="ad261b72ae4c9564cb846cc6ce4aafb6a" name="ad261b72ae4c9564cb846cc6ce4aafb6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad261b72ae4c9564cb846cc6ce4aafb6a">&#9670;&#160;</a></span>s</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char* cosc_value::s</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A pointer to the string. </p>
+<p>When writing it may be NULL only if <code class="param">length</code> &lt;= 0. When reading the string is never NULL, even if the string has zero length. </p>
 
 </div>
 </div>

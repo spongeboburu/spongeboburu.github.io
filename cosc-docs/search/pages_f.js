@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['uses_0',['Example uses',['../index.html#autotoc_md5',1,'']]]
+  ['systems_0',['64-bit types on non-64 systems.',['../index.html#autotoc_md7',1,'']]]
 ];
